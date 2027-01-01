@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FPL Stocks: Fantasy Premier League projections, shown like stocks</title>
+  <meta name="description" content="Projected points, floors, ceilings and pick categories for every Fantasy Premier League player, updated every few hours. Fan-made and free.">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:title" content="FPL Stocks">
+  <meta property="og:description" content="Every FPL player's projected points, trend and risk profile, shown like a stock.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Cpolyline points='5,22 12,15 17,19 27,8' fill='none' stroke='%2330d158' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">FPL <span>Stocks</span></div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-view="market" role="tab">Market</button>
+      <button class="tab" data-view="screener" role="tab">Screener</button>
+      <button class="tab" data-view="team" role="tab">My team</button>
+      <button class="tab" data-view="model" role="tab">Model</button>
+    </nav>
+    <div class="gwinfo" id="gwinfo"></div>
+    <button class="about-btn" id="about-btn" type="button">About</button>
+  </header>
+
+  <div class="banner" id="banner" hidden></div>
+
+  <main>
+    <section class="view market" id="view-market">
+      <aside class="watchlist">
+        <input class="search" id="search" type="search" placeholder="Search players or teams" autocomplete="off">
+        <div class="chips" id="pos-chips">
+          <button class="chip active" data-pos="ALL">All</button>
+          <button class="chip" data-pos="GKP">GKP</button>
+          <button class="chip" data-pos="DEF">DEF</button>
+          <button class="chip" data-pos="MID">MID</button>
+          <button class="chip" data-pos="FWD">FWD</button>
+          <button class="chip star-chip" data-pos="STAR" title="Your starred players">★</button>
+        </div>
+        <div class="list-controls">
+          <select id="sort">
+            <option value="xp">Sort: xP</option>
+            <option value="xp_change">Sort: change</option>
+            <option value="xp_per_m">Sort: xP per £m</option>
+            <option value="ceiling">Sort: ceiling</option>
+            <option value="floor">Sort: floor</option>
+            <option value="own">Sort: ownership</option>
+            <option value="price">Sort: price</option>
+          </select>
+          <label class="toggle"><input type="checkbox" id="show-all"> Show unlikely starters</label>
+        </div>
+        <ul class="list" id="list"></ul>
+      </aside>
+      <article class="detail" id="detail"></article>
+    </section>
+
+    <section class="view" id="view-screener" hidden>
+      <div class="screener-head">
+        <div class="chips" id="cat-chips"></div>
+        <div class="filters">
+          <select id="scr-pos">
+            <option value="ALL">All positions</option>
+            <option>GKP</option><option>DEF</option><option>MID</option><option>FWD</option>
+          </select>
+          <label class="price-filter">Max price <output id="scr-price-out"></output>
+            <input type="range" id="scr-price" min="4" max="16" step="0.5">
+          </label>
+        </div>
+      </div>
+      <p class="hint" id="cat-hint"></p>
+      <div class="table-wrap"><table class="table" id="scr-table"></table></div>
+    </section>
+
+    <section class="view" id="view-team" hidden></section>
+    <section class="view" id="view-model" hidden></section>
+  </main>
+
+  <footer class="footer">
+    <p id="updated"></p>
+    <p>FPL Stocks is a free, fan-made project. It is not affiliated with or endorsed by the Premier League or Fantasy Premier League.
+      Data comes from the public FPL API. Projections are estimates from a statistical model, not guarantees.</p>
+  </footer>
+
+  <div class="tooltip" id="tooltip" hidden></div>
+  <div class="infopop" id="infopop" role="dialog" aria-live="polite" hidden></div>
+
+  <dialog class="about" id="about">
+    <h2>How FPL Stocks works</h2>
+    <p>Every player is treated like a stock. His "price" is <b>expected points (xP)</b>: the average he'd score if the next gameweek were played thousands of times.</p>
+    <p>For each player, the model simulates the match 4,000 times: whether he starts and for how long, goals and assists from his expected goals (xG) and expected assists (xA) against this opponent, clean sheets, defensive contributions, bonus, saves and cards. Each simulated match is scored with FPL's rules.</p>
+    <p>From those simulations come his <b>floor</b> (a bad week), his <b>ceiling</b> (a great week), and the chance of a blank or a haul. Players are grouped into <b>Premium</b>, <b>Safe</b>, <b>Volatile</b> and <b>Avoid</b> by comparing floors and ceilings within each position.</p>
+    <p>The Model tab shows an honest test: every past prediction was made using only data from before that deadline, then compared with what happened.</p>
+    <p>Tap any <span class="info static">i</span> button for what a number means.</p>
+    <form method="dialog"><button class="btn primary">Got it</button></form>
+  </dialog>
+
+  <div class="empty-state" id="no-data" hidden>
+    <h1>No data yet</h1>
+    <p>Run <code>python build.py</code> (or <code>python build.py --demo</code>) in the project folder, then reload this page.</p>
+  </div>
+
+  <script src="data/data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
